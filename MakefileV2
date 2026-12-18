@@ -1,0 +1,28 @@
+CC=gcc
+CFLAGS=-g
+
+OBJDIR=./obj
+
+UTILS_OBJS=utils.o
+
+all: $(UTILS_OBJS) multiThreadServer singleThreadServer client
+
+utils.o: utils.c utils.h
+	@$(CC) $(CFLAGS) -c $@ $^
+	@echo $@ generated 
+
+multiThreadServer: multiThreadServer.c $(UTILS_OBJS)
+	@$(CC) $(CFLAGS) -o $@ $^
+	@echo $@ generated
+
+singleThreadServer: singleThreadServer.c $(UTILS_OBJS)
+	@$(CC) $(CFLAGS) -o $@ $^
+	@echo $@ generated
+
+client: client.c $(UTILS_OBJS)
+	@$(CC) $(CFLAGS) -o $@ $^
+	@echo $@ generated
+
+clean:
+	@rm -rf *.dSYM *.o multiThreadServer singleThreadServer client
+	@echo cleaned.

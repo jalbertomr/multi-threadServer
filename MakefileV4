@@ -1,0 +1,26 @@
+CC=gcc
+CFLAGS=-g
+SRCDIR=SRCDIR
+BINDIR=bin
+SRCS=$(wildcard $(SRCDIR)/*.c)
+OBJ = $(SRCS:.c=.o)
+
+UTILS_OBJ=utils.o
+
+all: singleThreadServer multiThreadServer client
+
+obj/%.o: src/%.h src/%.c
+	$(CC) $(CFLAGS) -c $^
+
+client: src/client.c obj/$(UTILS_OBJ)
+	$(CC) $(CFLAGS) -o $@ $^
+
+singleThreadServer: src/singleThreadServer.c obj/$(UTILS_OBJ)
+	$(CC) $(CFLAGS) -o $@ $^
+
+multiThreadServer: multiThreadServer.c $(UTILS_OBJ)
+	$(CC) $(CFLAGS) -o $@ $^
+
+clean:
+	@rm -rf *.dSYM *.o multiThreadServer singleThreadServer client
+	@echo cleaned.

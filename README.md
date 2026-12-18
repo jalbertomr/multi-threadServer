@@ -207,3 +207,101 @@ sudo sysctl -w net.core.somaxconn=1024
 echo "net.core.somaxconn = 1024" | sudo tee -a /etc/sysctl.conf
 sudo sysctl -p   
 ```
+
+# To Monitor at Data Link Layer (Layer 2)
+
+ip suite for interface statistics and neighbor discovery
+ethtool for physical link diagnostic
+tcpdump for packet inspection
+
+## Interface Statistic Errors
+
+```
+ip -s link show <interface>
+
+ip -s link show lo
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    RX:  bytes packets errors dropped  missed   mcast           
+          2592      32      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+          2592      32      0       0       0       0 
+          
+For detailed protocol-specific error
+          
+ip -s -s link show dev lo
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    RX:  bytes packets errors dropped  missed   mcast           
+          2592      32      0       0       0       0 
+    RX errors:  length    crc   frame    fifo overrun
+                     0      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+          2592      32      0       0       0       0 
+    TX errors: aborted   fifo  window heartbt transns
+                     0      0       0       0       0 
+
+```
+
+## Neighbor Discovery (ARP)
+
+Monitor the ARP cache to verify Layer 2 connectivity between IP addresses and MAC addresses use:
+
+```
+ip neigh show
+192.168.100.1 dev wlan0 lladdr d4:00:68:a2:02:a8 STALE 
+192.168.100.6 dev wlan0 lladdr 28:e6:a9:67:59:6e REACHABLE 
+fe80::1 dev wlan0 lladdr d4:00:68:a2:02:a8 router REACHABLE
+```
+## Physical Link Diagnostics
+
+ethtool to query the NIC driver for hardware level status
+```
+sudo ethtool lo
+Settings for lo:
+	Link detected: yes
+
+```
+
+## Packet-Level Monitoring
+
+For deep inspection of Layer 2 Frames, use tcpdump or wireshark. 
+To passively monitor all wireless traffic, switch the interface to **monitor mode**
+using **iw** and capture **tcpdump -i wlan0**
+
+## Using iftop
+
+```
+iftop
+                12.5Kb          25.0Kb          37.5Kb          50.0Kb    62.5Kb
+└───────────────┴───────────────┴───────────────┴───────────────┴───────────────
+st-routers.mcast.net       => 192.168.100.6                 0b      0b      0b
+                           <=                             912b    912b    866b
+orangepi4pro               => 192.168.100.6                 0b    354b    354b
+                           <=                               0b    274b    274b
+192.168.100.255            => 192.168.100.6                 0b      0b      0b
+                           <=                               0b    101b     88b
+239.255.255.250            => 192.168.100.6                 0b      0b      0b
+                           <=                             252b    101b     88b
+orangepi4pro               => lb-140-82-113-25-iad.gith     0b     42b     10b
+                           <=                               0b     42b     10b
+orangepi4pro               => 2600:9000:233e:9200:12:bd     0b      0b   1.20Kb
+                           <=                               0b      0b   3.29Kb
+orangepi4pro               => _gateway                      0b      0b    186b
+                           <=                               0b      0b    279b
+mdns.mcast.net             => 192.168.100.6                 0b      0b      0b
+                           <=                               0b      0b     58b
+255.255.255.255            => 192.168.100.2                 0b      0b      0b
+                           <=                               0b      0b     57b
+────────────────────────────────────────────────────────────────────────────────
+TX:             cum:   20.9KB   peak:   25.0Kb  rates:      0b    395b   1.77Kb
+RX:                    48.3KB           68.8Kb           1.14Kb  1.40Kb  4.98Kb
+TOTAL:                 69.2KB           93.8Kb           1.14Kb  1.78Kb  6.75Kb
+```
+
+## To Debug Makefile
+
+make -d
+make --debug=b       basic information
+make -p              print rules and variables
+hexdump -C Makefile

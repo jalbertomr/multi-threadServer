@@ -1,20 +1,33 @@
-C=gcc
-CFLAGS= -g
-UTILS_OBJS= utils.o
+CC=gcc
+CFLAGS=-g
+SRCDIR=src
+BINDIR=bin
+OBJDIR=obj
+SRCS=$(wildcard $(SRCDIR)/*.c)
+OBJS=$(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o, $(SRCS))
+OBJS2=$(SRCS:.c=.o)
 
-all: $(UTILS_OBJS) multiThreadServer singleThreadServer client
+UTILS_OBJ=$(OBJDIR)/utils.o
 
-utils: utils.h utils.c
-	$(CC) $(CFLAGS) -c utils.c
+all: singleThreadServer multiThreadServer client
 
-multiThreadServer: multiThreadServer.c $(UTILS_OBJS)
-	$(CC) $(CFLAGS) -o multiThreadServer multiThreadServer.c $(UTILS_OBJS)
+$(OBJDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/%.h
+	$(CC) $(CFLAGS) -c $< -o $@
 
-singleThreadServer: singleThreadServer.c $(UTILS_OBJS)
-	$(CC) $(CFLAGS) -o singleThreadServer singleThreadServer.c $(UTILS_OBJS)
+client: $(SRCDIR)/client.c $(UTILS_OBJ)
+	$(CC) $(CFLAGS) -o $(BINDIR)/$@ $^
 
-client: client.c $(UTILS_OBJS)
-	$(CC) $(CFLAGS) -o client client.c $(UTILS_OBJS)
+singleThreadServer: $(SRCDIR)/singleThreadServer.c $(UTILS_OBJ)
+	$(CC) $(CFLAGS) -o $(BINDIR)/$@ $^
+
+multiThreadServer: $(SRCDIR)/multiThreadServer.c $(UTILS_OBJ)
+	$(CC) $(CFLAGS) -o $(BINDIR)/$@ $^
 
 clean:
-	rm -rf *.dSYM *.o multiThreadServer singleThreadServer client
+	@rm -rf *.dSYM $(OBJDIR)/*.o $(BINDIR)/* 
+	@echo cleaned.
+
+check:
+	@echo $(SRCS)
+	@echo $(OBJS)
+	@echo $(OBJS2)

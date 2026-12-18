@@ -1,0 +1,13 @@
+CC=gcc
+CFLAGS=-Wall -g 
+
+all: client singleThreadServer multiThreadServer
+
+client: utils.o
+
+singleThreadServer: utils.o
+
+multiThreadServer: utils.o
+
+clean:
+	$(RM) client singleThreadServer multiThreadServer *.o
