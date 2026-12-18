@@ -11,7 +11,7 @@ UTILS_OBJ=$(OBJDIR)/utils.o
 
 all: singleThreadServer multiThreadServer client
 
-$(OBJDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/%.h
+$(OBJDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/%.h | existsdirs
 	$(CC) $(CFLAGS) -c $< -o $@
 
 client: $(SRCDIR)/client.c $(UTILS_OBJ)
@@ -31,3 +31,7 @@ check:
 	@echo $(SRCS)
 	@echo $(OBJS)
 	@echo $(OBJS2)
+
+existsdirs:
+	@mkdir -p $(OBJDIR)
+	@mkdir -p $(BINDIR)
