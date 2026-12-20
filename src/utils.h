@@ -16,6 +16,9 @@
 #include <sys/ioctl.h>
 #include <netdb.h>
 
+extern int check_POS(int exp , const char *msg);
+extern int check_0(int exp , const char *msg);
+extern int check_1(int exp , const char *msg);
 extern int check(int exp , const char *msg);
 
 #endif

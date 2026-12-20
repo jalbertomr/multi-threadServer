@@ -55,9 +55,9 @@ int main(int argc, char* argv[]) {
 }
 
 void handle_connection(int client_socket) {
-  char buffer[BUFFER_SIZE];
+  char buffer[BUFFER_SIZE] = {0};
   int msgsize = 0;
-  size_t bytes_read;
+  size_t bytes_read = 0;
   char actual_path[PATH_MAX];
 
   bytes_read =
