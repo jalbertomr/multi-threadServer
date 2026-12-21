@@ -11,16 +11,21 @@ make clean
 make
 ```
 ## To run the server
+
+optional parameter delay just for stress test
+
 ```
-$./server
+$./bin/multiThreadserver [useconds delay after accept connection]
+or
+$./bin/singleThreadserver [useconds delay after accept connection]
 ```
 ## To run the client
 ```
-$./client uno.txt
+$./client SERVER_IP 1.txt
 ```
 ## To Monitor the processes
 ```
-$ps aux | grep "\./server"
+$ps aux | grep "\./singleThreadserver"
 ```
 Then get the \<PID\>
 
@@ -42,42 +47,56 @@ server  21783 root   1u   CHR  136,3      0t0       6 /dev/pts/3
 server  21783 root   2u   CHR  136,3      0t0       6 /dev/pts/3
 server  21783 root   3u  IPv4  97236      0t0     TCP *:http (LISTEN)
 ```
-# To monitor proces smap
-
-```
-cat /proc/<pid>/smap
-```
 # To Continuous monitoring connections
 
-```
-watch -n 2 'ss -tunap' 
-OR 
-watch -n 2 'ss -tn dport = :8989'
+ss another utility to investigate sockets
+reference: man ss
 
-Netid    State        Recv-Q    Send-Q         Local Address:Port        Peer Address:Port     Process
-udp      UNCONN       0         0                 127.0.0.54:53               0.0.0.0:*
-udp      UNCONN       0         0              127.0.0.53%lo:53               0.0.0.0:*
-udp      UNCONN       0         0                  127.0.0.1:323              0.0.0.0:*
-udp      UNCONN       0         0                 172.17.0.1:3702             0.0.0.0:*         users:(("python3",pid=12078,fd=13))
-udp      UNCONN       0         0            239.255.255.250:3702             0.0.0.0:*         users:(("python3",pid=12078,fd=11))
-udp      UNCONN       0         0                    0.0.0.0:53338            0.0.0.0:*         users:(("python3",pid=12078,fd=12))
-udp      UNCONN       0         0                224.0.0.251:5353             0.0.0.0:*         users:(("brave",pid=8857,fd=44))
-udp      UNCONN       0         0                    0.0.0.0:5353             0.0.0.0:*
-udp      UNCONN       0         0                      [::1]:323                 [::]:*
-udp      UNCONN       0         0                       [::]:5353                [::]:*
-tcp      LISTEN       0         1                    0.0.0.0:8989             0.0.0.0:*         users:(("server",pid=751969,fd=3))
-tcp      LISTEN       0         4096               127.0.0.1:631              0.0.0.0:*
-tcp      LISTEN       0         4096              127.0.0.54:53               0.0.0.0:*
-tcp      LISTEN       0         511                127.0.0.1:45767            0.0.0.0:*         users:(("code",pid=30789,fd=38))
-tcp      LISTEN       0         4096           127.0.0.53%lo:53               0.0.0.0:*
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39504
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39500
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39532
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39548
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39550
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39518
-tcp      TIME-WAIT    0         0                  127.0.0.1:8989           127.0.0.1:39486
-tcp      LISTEN       0         4096                   [::1]:631                 [::]:*
+```
+watch -n 2 'ss -tunapo' 
+Netid State     Recv-Q Send-Q                     Local Address:Port                             Peer Address:Port Process                                                                 
+udp   UNCONN    0      0                                0.0.0.0:53                                    0.0.0.0:*                                                                            
+udp   ESTAB     0      0                   192.168.100.16%wlan0:68                              192.168.100.1:67                                                                           
+udp   UNCONN    0      0                              127.0.0.1:323                                   0.0.0.0:*                                                                            
+udp   UNCONN    0      0                                0.0.0.0:4500                                  0.0.0.0:*                                                                            
+udp   UNCONN    0      0                                0.0.0.0:500                                   0.0.0.0:*                                                                            
+udp   UNCONN    0      0                            224.0.0.251:5353                                  0.0.0.0:*     users:(("brave",pid=13355,fd=206))                                     
+udp   UNCONN    0      0                                   [::]:53                                       [::]:*                                                                            
+udp   UNCONN    0      0                                  [::1]:323                                      [::]:*                                                                            
+udp   UNCONN    0      0                                   [::]:4500                                     [::]:*                                                                            
+udp   UNCONN    0      0                                   [::]:500                                      [::]:*                                                                            
+udp   UNCONN    0      0      [fe80::cf63:1c95:c75d:bcd6]%wlan0:546                                      [::]:*                                                                            
+tcp   LISTEN    0      511                            127.0.0.1:38355                                 0.0.0.0:*     users:(("code",pid=2903,fd=48))                                        
+tcp   LISTEN    0      4096                           127.0.0.1:631                                   0.0.0.0:*                                                                            
+tcp   LISTEN    0      128                              0.0.0.0:22                                    0.0.0.0:*                                                                            
+tcp   LISTEN    0      32                               0.0.0.0:53                                    0.0.0.0:*                                                                            
+tcp   LISTEN    0      1                              127.0.0.1:4101                                  0.0.0.0:*                                                                            
+tcp   LISTEN    0      1                                0.0.0.0:8989                                  0.0.0.0:*     users:(("multiThreadServ",pid=31857,fd=3))                             
+tcp   ESTAB     0      0                         192.168.100.16:48810                           140.82.113.26:443   users:(("brave",pid=13397,fd=23))          timer:(keepalive,32sec,0)   
+tcp   ESTAB     0      0                         192.168.100.16:56306                            40.71.11.167:443   users:(("code",pid=2819,fd=29))            timer:(keepalive,9.732sec,0)
+tcp   ESTAB     0      0                         192.168.100.16:58702                             20.42.65.92:443   users:(("code",pid=2819,fd=22))            timer:(keepalive,12sec,0)   
+tcp   TIME-WAIT 0      0                              127.0.0.1:8989                                127.0.0.1:40942                                            timer:(timewait,56sec,0)    
+tcp   TIME-WAIT 0      0                              127.0.0.1:8989                                127.0.0.1:40930                                            timer:(timewait,55sec,0)    
+tcp   TIME-WAIT 0      0                              127.0.0.1:8989                                127.0.0.1:40928                                            timer:(timewait,55sec,0)    
+tcp   LISTEN    0      1                                  [::1]:4101                                     [::]:*                                                                            
+tcp   LISTEN    0      4096                               [::1]:631                                      [::]:*                                                                            
+tcp   LISTEN    0      128                                 [::]:22                                       [::]:*                                                                            
+tcp   LISTEN    0      32                                  [::]:53                                       [::]:*                                                                            
+tcp   ESTAB     0      0                [2806:2f0:5160:fa94::3]:52354 [2600:9000:25ee:d000:12:bd7a:5b00:93a1]:443   users:(("brave",pid=13397,fd=30))          timer:(keepalive,30sec,0)   
+tcp   ESTAB     0      0                [2806:2f0:5160:fa94::3]:55260                  [2603:1020:104:7::101]:443   users:(("code",pid=2819,fd=26))            timer:(keepalive,9.776sec,0)
+
+OR 
+
+watch -n 1 'ss -tunapo sport = :8989'
+
+Netid State     Recv-Q Send-Q Local Address:Port Peer Address:Port Process                                                             
+tcp   LISTEN    0      1            0.0.0.0:8989      0.0.0.0:*     users:(("multiThreadServ",pid=31857,fd=3))                         
+tcp   TIME-WAIT 0      0          127.0.0.1:8989    127.0.0.1:47500                                            timer:(timewait,31sec,0)
+tcp   TIME-WAIT 0      0          127.0.0.1:8989    127.0.0.1:47484                                            timer:(timewait,30sec,0)
+tcp   TIME-WAIT 0      0          127.0.0.1:8989    127.0.0.1:53740                                            timer:(timewait,57sec,0)
+tcp   TIME-WAIT 0      0          127.0.0.1:8989    127.0.0.1:53734                                            timer:(timewait,56sec,0)
+tcp   TIME-WAIT 0      0          127.0.0.1:8989    127.0.0.1:53748                                            timer:(timewait,57sec,0)
+tcp   TIME-WAIT 0      0          127.0.0.1:8989    127.0.0.1:47474                                            timer:(timewait,30sec,0)
 
 ```
 
@@ -95,7 +114,7 @@ sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid 
 ```
 
 ```
-cat /proc/792765/net/protocols
+cat /proc/<PID>/net/protocols
 protocol  size sockets  memory press maxhdr  slab module     cl co di ac io in de sh ss gs se re bi br ha uh gp em
 RFCOMM     896      0      -1   NI       0   no   rfcomm      n  n  n  n  n  n  n  n  n  n  n  n  n  n  n  n  n  n
 QIPCRTR    832      0      -1   NI       0   yes  qrtr        n  n  n  n  n  n  n  n  n  n  n  n  n  n  n  n  n  n
@@ -125,7 +144,7 @@ NETLINK   1120     73      -1   NI       0   no   kernel      n  n  n  n  n  n  
 ```
 
 ```
-cat /proc/792765/net/sockstat
+cat /proc/<PID>/net/sockstat
 
 sockets: used 1275
 TCP: inuse 9 orphan 0 tw 0 alloc 10 mem 127
