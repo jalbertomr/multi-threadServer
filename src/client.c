@@ -16,7 +16,7 @@ int main(int argc ,char** argv){
    char recvline[MAXLINE] = {0};
    char msgerror[100];
 
-   if (argc <= 1) {
+   if (argc <= 2) {
      sprintf(msgerror, "usage: %s <server_ip> <file to bring from server>", argv[0]);
      fprintf(stderr, "%s\n", msgerror);
      exit(1);

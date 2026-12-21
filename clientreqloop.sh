@@ -1,5 +1,5 @@
 #!/bin/bash
-SERVER_IP=127.0.0.1
+SERVER_IP=$1
 
 i=1
 while  true

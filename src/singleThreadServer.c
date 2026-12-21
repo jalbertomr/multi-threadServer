@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
     check(new_socket = accept(server_fd, (struct sockaddr*)&address,
                               (socklen_t*)&addrlen),
           "accept failed.");
-    //usleep(1000);//delay for force a connect failed: Connection timed out with charge load
+    usleep(1000);//delay for force a connect failed: Connection timed out with charge load
     printf("Accepted new connection\n");
 
     // Handle the connection in a new thread or process as needed

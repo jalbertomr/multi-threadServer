@@ -44,7 +44,11 @@ int main(int argc, char* argv[]) {
     check(socket_fd = accept(server_fd, (struct sockaddr*)&address,
                               (socklen_t*)&addrlen),
           "accept failed.");
-    //usleep(1000);//delay for force a connect failed: Connection timed out with charge load
+    if (argc > 1) {
+      //delay for force a connect failed: Connection timed out with charge load
+      printf("Delaying for %d microseconds\n", atoi(argv[1]));
+      usleep( atoi(argv[1]));
+    }      
     printf("Accepted new connection\n");
 
     // Handle the connection in a new thread or process as needed
@@ -63,9 +67,9 @@ int main(int argc, char* argv[]) {
 void *handle_connection(void *p_th_socket_fd) {
   int client_socket = *((int *)p_th_socket_fd);
   free(p_th_socket_fd);  // Free the allocated memory for the socket file descriptor
-  char buffer[BUFFER_SIZE];
+  char buffer[BUFFER_SIZE] = {0};
   int msgsize = 0;
-  size_t bytes_read;
+  size_t bytes_read = 0;
   char actual_path[PATH_MAX];
 
   bytes_read =
