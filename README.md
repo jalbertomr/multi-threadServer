@@ -288,6 +288,17 @@ For deep inspection of Layer 2 Frames, use tcpdump or wireshark.
 To passively monitor all wireless traffic, switch the interface to **monitor mode**
 using **iw** and capture **tcpdump -i wlan0**
 
+sudo tcpdump -i wlan0
+sudo tcpdump -i wlan0 -e -n -q 
+-e option show Ethernet frame header (MAC addresses)
+-n skipds DNS resolution
+-q redices protocol vorbosity
+
+```
+sudo tcpdump -i eth0 -e -n -q -e
+
+```
+
 ## Using iftop
 
 ```
